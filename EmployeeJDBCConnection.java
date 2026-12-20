@@ -1,5 +1,6 @@
 package com.practice.jdbc.task_1;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -24,48 +25,59 @@ public class EmployeeJDBCConnection {
 	private static Statement statement = null;
 	private static ResultSet resultSet = null;
 	private static PreparedStatement preparedStatement = null;
-	
+
 	private Scanner sc = new Scanner(System.in);
 
 	public EmployeeJDBCConnection() {
 
 	}
-	
+
 	public void readDatabaseFile() {
-		Properties properties=new Properties();
-		FileInputStream fileInputStream=null;
-		try {
-			fileInputStream=new FileInputStream("db_info.properties");
-			properties.load(fileInputStream);
-			databaseDriver=properties.getProperty("databaseDriver");
-			
-			databaseURL=properties.getProperty("databaseURL");
-			
-			databaseName=properties.getProperty("databaseName");
-			
-			databaseUsername=properties.getProperty("databaseUsername");
-			
-			databasePassword=properties.getProperty("databasePassword");
-			
-		}catch(FileNotFoundException e) {
-			System.out.println(e);
-		}catch(IOException e) {
-			System.out.println(e);
-		}finally {
-		    try {
-		        if (fileInputStream != null) {
-		            fileInputStream.close();
-		        }
-		    } catch (IOException e) {
-		        System.out.println(e);
-		    }
+		Properties properties = new Properties();
+		FileInputStream fileInputStream = null;
+		File file = new File("db_info.properties");
+
+		if (!file.exists()) {
+			System.out.println("Database configuration file not found!");
+			return;
 		}
-		
+
+		try {
+			fileInputStream = new FileInputStream("db_info.properties");
+			properties.load(fileInputStream);
+			databaseDriver = properties.getProperty("databaseDriver");
+
+			databaseURL = properties.getProperty("databaseURL");
+
+			databaseName = properties.getProperty("databaseName");
+
+			databaseUsername = properties.getProperty("databaseUsername");
+
+			databasePassword = properties.getProperty("databasePassword");
+
+		} catch (FileNotFoundException e) {
+			System.out.println(e);
+		} catch (IOException e) {
+			System.out.println(e);
+		} finally {
+			try {
+				if (fileInputStream != null) {
+					fileInputStream.close();
+				}
+			} catch (IOException e) {
+				System.out.println(e);
+			}
+		}
+
 	}
-	
+
 	private void openConnection() {
 		readDatabaseFile();
 		try {
+			if (databaseDriver == null) {
+				System.out.println("Database driver is not configured.");
+				return;
+			}
 			Class.forName(databaseDriver);
 			connection = DriverManager.getConnection(databaseURL + databaseName, databaseUsername, databasePassword);
 		} catch (ClassNotFoundException e) {
@@ -94,319 +106,336 @@ public class EmployeeJDBCConnection {
 
 	public void selectOperation(Employee employee) {
 
-	    int option;
+		int option;
 
-	    do {
-	        System.out.println("************************");
-	        System.out.println("Employee Operations:");
-	        System.out.println("1. Insert Employee Records.");
-	        System.out.println("2. Update Employee Records By ID.");
-	        System.out.println("3. Delete Employee Records By ID.");
-	        System.out.println("4. Show Selected Employee Records by ID.");
-	        System.out.println("5. Show All Employee Records");
-	        System.out.println("6. Exit");
-	        System.out.println("------------------------");
-	        System.out.println("Enter your Option:");
+		do {
+			System.out.println("************************");
+			System.out.println("Employee Operations:");
+			System.out.println("1. Insert Employee Records.");
+			System.out.println("2. Update Employee Records By ID.");
+			System.out.println("3. Delete Employee Records By ID.");
+			System.out.println("4. Show Selected Employee Records by ID.");
+			System.out.println("5. Show All Employee Records");
+			System.out.println("6. Exit");
+			System.out.println("------------------------");
+			System.out.println("Enter your Option:");
 
-	        option = sc.nextInt();
-	        switch (option) {
+			option = sc.nextInt();
+			switch (option) {
 
-	        case 1:
-	        	insertEmployeeData(employee);
-	            break;
+			case 1:
+				insertEmployeeData(employee);
+				break;
 
-	        case 2:
-	            updateEmployeeDataById(employee);
-	            break;
+			case 2:
+				updateEmployeeDataById(employee);
+				break;
 
-	        case 3:
-	            deleteEmployeeDataById();
-	            break;
+			case 3:
+				deleteEmployeeDataById();
+				break;
 
-	        case 4:
-	            showEmployeeDataById();
-	            break;
+			case 4:
+				showEmployeeDataById();
+				break;
 
-	        case 5:
-	            showAllEmployeeData();
-	            break;
+			case 5:
+				showAllEmployeeData();
+				break;
 
-	        case 6:
-	            System.out.println("Thank You...");
-	            break;
+			case 6:
+				System.out.println("Thank You...");
+				break;
 
-	        default:
-	            System.out.println("Invalid Choice...");
-	        }
-	    } while (option != 6);
-	    System.out.println("************************");
+			default:
+				System.out.println("Invalid Choice...");
+			}
+		} while (option != 6);
+		System.out.println("************************");
 	}
-	
+
 	public void insertEmployeeData(Employee employee) {
 
 		sc.nextLine();
-		 
-	    System.out.println("Enter Name:");
-	    employee.setName(sc.nextLine());
 
-	    System.out.println("Enter Age:");
-	    employee.setAge(sc.nextInt());
+		System.out.println("Enter Name:");
+		employee.setName(sc.nextLine());
 
-	    System.out.println("Enter Gender:");
-	    employee.setGender(sc.next());
+		System.out.println("Enter Age:");
+		employee.setAge(sc.nextInt());
 
-	    System.out.println("Enter Employee ID:");
-	    employee.setEmployeeId(sc.nextInt());
-	    
-	    sc.nextLine();
+		System.out.println("Enter Gender:");
+		employee.setGender(sc.next());
 
-	    System.out.println("Enter Designation:");
-	    employee.setDesignation(sc.nextLine());
+		System.out.println("Enter Employee ID:");
+		employee.setEmployeeId(sc.nextInt());
 
-	    System.out.println("Enter Salary:");
-	    employee.setSalary(sc.nextDouble());
+		sc.nextLine();
 
-	    System.out.println("Enter Experience:");
-	    employee.setExperience(sc.nextInt());
-	    
-	    sc.nextLine();
+		System.out.println("Enter Designation:");
+		employee.setDesignation(sc.nextLine());
 
-	    System.out.println("Enter Company Name:");
-	    employee.setCompanyName(sc.nextLine());
+		System.out.println("Enter Salary:");
+		employee.setSalary(sc.nextDouble());
 
-	    String query = "insert into employee values(?,?,?,?,?,?,?,?)";
-	    try {
-	        openConnection();
-	        preparedStatement = connection.prepareStatement(query);
+		System.out.println("Enter Experience:");
+		employee.setExperience(sc.nextInt());
 
-	        preparedStatement.setString(1, employee.getName());
-	        preparedStatement.setInt(2, employee.getAge());
-	        preparedStatement.setString(3, employee.getGender());
-	        preparedStatement.setInt(4, employee.getEmployeeId());
-	        preparedStatement.setString(5, employee.getDesignation());
-	        preparedStatement.setDouble(6, employee.getSalary());
-	        preparedStatement.setInt(7, employee.getExperience());
-	        preparedStatement.setString(8, employee.getCompanyName());
+		sc.nextLine();
 
-	        int row = preparedStatement.executeUpdate();
-	        if (row > 0) {
-	            System.out.println("Employee record inserted successfully...");
-	        } else {
-	            System.out.println("Employee record not inserted...");
-	        }
+		System.out.println("Enter Company Name:");
+		employee.setCompanyName(sc.nextLine());
 
-	    } catch (SQLException e) {
-	        System.out.println(e);
-	    } finally {
-	        closeConnection();
-	    }
+		String query = "insert into employee values(?,?,?,?,?,?,?,?)";
+		try {
+			openConnection();
+			if (connection == null) {
+				System.out.println("Unable to perform database operation.");
+				return;
+			}
+			preparedStatement = connection.prepareStatement(query);
+
+			preparedStatement.setString(1, employee.getName());
+			preparedStatement.setInt(2, employee.getAge());
+			preparedStatement.setString(3, employee.getGender());
+			preparedStatement.setInt(4, employee.getEmployeeId());
+			preparedStatement.setString(5, employee.getDesignation());
+			preparedStatement.setDouble(6, employee.getSalary());
+			preparedStatement.setInt(7, employee.getExperience());
+			preparedStatement.setString(8, employee.getCompanyName());
+
+			int row = preparedStatement.executeUpdate();
+			if (row > 0) {
+				System.out.println("Employee record inserted successfully...");
+			} else {
+				System.out.println("Employee record not inserted...");
+			}
+
+		} catch (SQLException e) {
+			System.out.println(e);
+		} finally {
+			closeConnection();
+		}
 	}
-	
 
-public void updateEmployeeDataById(Employee employee) {
+	public void updateEmployeeDataById(Employee employee) {
 
-    System.out.println("Enter Employee ID To Update Record:");
-    int id = sc.nextInt();
+		System.out.println("Enter Employee ID To Update Record:");
+		int id = sc.nextInt();
 
-    System.out.println("Select Field to Update:");
-    System.out.println("1. Name");
-    System.out.println("2. Age");
-    System.out.println("3. Gender");
-    System.out.println("4. Designation");
-    System.out.println("5. Salary");
-    System.out.println("6. Experience");
-    System.out.println("7. Company Name");
+		System.out.println("Select Field to Update:");
+		System.out.println("1. Name");
+		System.out.println("2. Age");
+		System.out.println("3. Gender");
+		System.out.println("4. Designation");
+		System.out.println("5. Salary");
+		System.out.println("6. Experience");
+		System.out.println("7. Company Name");
 
-    System.out.println("Enter your choice:");
-    int choice = sc.nextInt();
-    
-    sc.nextLine();
+		System.out.println("Enter your choice:");
+		int choice = sc.nextInt();
 
-    String query = "";
-    try {
-        openConnection();
-        
-        switch (choice) {
-        case 1:
-            query = "update employee set name=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Name:");
-            employee.setName(sc.nextLine());
-            
-            preparedStatement.setString(1, employee.getName());
-            break;
+		sc.nextLine();
 
-        case 2:
-            query = "update employee set age=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Age:");
-            employee.setAge(sc.nextInt());
-            
-            preparedStatement.setInt(1, employee.getAge());
-            break;
+		String query = "";
+		try {
+			openConnection();
+			if (connection == null) {
+				System.out.println("Unable to perform database operation.");
+				return;
+			}
+			switch (choice) {
+			case 1:
+				query = "update employee set name=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
 
-        case 3:
-            query = "update employee set gender=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Gender:");
-            employee.setGender(sc.next());
-            
-            preparedStatement.setString(1, employee.getGender());
-            break;
+				System.out.println("Enter New Name:");
+				employee.setName(sc.nextLine());
 
-        case 4:
-            query = "update employee set designation=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Designation:");
-            employee.setDesignation(sc.nextLine());
-            
-            preparedStatement.setString(1, employee.getDesignation());
-            break;
+				preparedStatement.setString(1, employee.getName());
+				break;
 
-        case 5:
-            query = "update employee set salary=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Salary:");
-            employee.setSalary(sc.nextDouble());
-            
-            preparedStatement.setDouble(1, employee.getSalary());
-            break;
+			case 2:
+				query = "update employee set age=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
 
-        case 6:
-            query = "update employee set experience=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Experience:");
-            employee.setExperience(sc.nextInt());
-            
-            preparedStatement.setInt(1, employee.getExperience());
-            break;
+				System.out.println("Enter New Age:");
+				employee.setAge(sc.nextInt());
 
-        case 7:
-            query = "update employee set company_name=? where employee_id=?";
-            preparedStatement = connection.prepareStatement(query);
-            
-            System.out.println("Enter New Company Name:");
-            employee.setCompanyName(sc.nextLine());
-            
-            preparedStatement.setString(1, employee.getCompanyName());
-            break;
+				preparedStatement.setInt(1, employee.getAge());
+				break;
 
-        default:
-            System.out.println("Invalid Choice...");
-            return;
-        }
+			case 3:
+				query = "update employee set gender=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
 
-        preparedStatement.setInt(2, id);
-        int row = preparedStatement.executeUpdate();
-        
-        if (row > 0) {
-            System.out.println("Employee record updated successfully...");
-        } else {
-            System.out.println("Employee record not updated...");
-        }
+				System.out.println("Enter New Gender:");
+				employee.setGender(sc.next());
 
-    } catch (SQLException e) {
-        System.out.println(e);
-    } finally {
-        closeConnection();
-    }
-}
+				preparedStatement.setString(1, employee.getGender());
+				break;
 
-	
+			case 4:
+				query = "update employee set designation=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
+
+				System.out.println("Enter New Designation:");
+				employee.setDesignation(sc.nextLine());
+
+				preparedStatement.setString(1, employee.getDesignation());
+				break;
+
+			case 5:
+				query = "update employee set salary=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
+
+				System.out.println("Enter New Salary:");
+				employee.setSalary(sc.nextDouble());
+
+				preparedStatement.setDouble(1, employee.getSalary());
+				break;
+
+			case 6:
+				query = "update employee set experience=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
+
+				System.out.println("Enter New Experience:");
+				employee.setExperience(sc.nextInt());
+
+				preparedStatement.setInt(1, employee.getExperience());
+				break;
+
+			case 7:
+				query = "update employee set company_name=? where employee_id=?";
+				preparedStatement = connection.prepareStatement(query);
+
+				System.out.println("Enter New Company Name:");
+				employee.setCompanyName(sc.nextLine());
+
+				preparedStatement.setString(1, employee.getCompanyName());
+				break;
+
+			default:
+				System.out.println("Invalid Choice...");
+				return;
+			}
+
+			preparedStatement.setInt(2, id);
+			int row = preparedStatement.executeUpdate();
+
+			if (row > 0) {
+				System.out.println("Employee record updated successfully...");
+			} else {
+				System.out.println("Employee record not updated...");
+			}
+
+		} catch (SQLException e) {
+			System.out.println(e);
+		} finally {
+			closeConnection();
+		}
+	}
+
 	public void deleteEmployeeDataById() {
 
-	    System.out.println("Enter Employee ID:");
-	    int employeeId = sc.nextInt();
-	    
-	    String query = "delete from employee where employee_id=?";
-	    try {
-	        openConnection();
-	        preparedStatement = connection.prepareStatement(query);
-	        preparedStatement.setInt(1, employeeId);
+		System.out.println("Enter Employee ID:");
+		int employeeId = sc.nextInt();
 
-	        int row = preparedStatement.executeUpdate();
-	        if (row > 0) {
-	            System.out.println("Employee record deleted successfully...");
-	        } else {
-	            System.out.println("Employee record not found...");
-	        }
+		String query = "delete from employee where employee_id=?";
+		try {
+			openConnection();
+			if (connection == null) {
+				System.out.println("Unable to perform database operation.");
+				return;
+			}
+			preparedStatement = connection.prepareStatement(query);
+			preparedStatement.setInt(1, employeeId);
 
-	    } catch (SQLException e) {
-	        System.out.println(e);
-	    } finally {
-	        closeConnection();
-	    }
+			int row = preparedStatement.executeUpdate();
+			if (row > 0) {
+				System.out.println("Employee record deleted successfully...");
+			} else {
+				System.out.println("Employee record not found...");
+			}
+
+		} catch (SQLException e) {
+			System.out.println(e);
+		} finally {
+			closeConnection();
+		}
 	}
-	
+
 	public void showEmployeeDataById() {
 
-	    System.out.println("Enter Employee ID:");
-	    int id = sc.nextInt();
+		System.out.println("Enter Employee ID:");
+		int id = sc.nextInt();
 
-	    String query = "select * from employee where employee_id=?";
-	    try {
-	        openConnection();
-	        preparedStatement = connection.prepareStatement(query);
-	        preparedStatement.setInt(1, id);
-	        
-	        resultSet = preparedStatement.executeQuery();
-	        if (resultSet.next()) {
+		String query = "select * from employee where employee_id=?";
+		try {
+			openConnection();
+			if (connection == null) {
+				System.out.println("Unable to perform database operation.");
+				return;
+			}
+			preparedStatement = connection.prepareStatement(query);
+			preparedStatement.setInt(1, id);
 
-	            System.out.println("----------------------------");
-	            System.out.println("Name: " + resultSet.getString(1));
-	            System.out.println("Age: " + resultSet.getInt(2));
-	            System.out.println("Gender: " + resultSet.getString(3));
-	            System.out.println("Employee ID: " + resultSet.getInt(4));
-	            System.out.println("Designation: " + resultSet.getString(5));
-	            System.out.println("Salary: " + resultSet.getDouble(6));
-	            System.out.println("Experience: " + resultSet.getInt(7));
-	            System.out.println("Company Name: " + resultSet.getString(8));
-	            System.out.println("----------------------------");
+			resultSet = preparedStatement.executeQuery();
+			if (resultSet.next()) {
 
-	        } else {
-	            System.out.println("Employee record not found...");
-	        }
+				System.out.println("----------------------------");
+				System.out.println("Name: " + resultSet.getString(1));
+				System.out.println("Age: " + resultSet.getInt(2));
+				System.out.println("Gender: " + resultSet.getString(3));
+				System.out.println("Employee ID: " + resultSet.getInt(4));
+				System.out.println("Designation: " + resultSet.getString(5));
+				System.out.println("Salary: " + resultSet.getDouble(6));
+				System.out.println("Experience: " + resultSet.getInt(7));
+				System.out.println("Company Name: " + resultSet.getString(8));
+				System.out.println("----------------------------");
 
-	    } catch (SQLException e) {
-	        System.out.println(e);
-	    } finally {
-	        closeConnection();
-	    }
+			} else {
+				System.out.println("Employee record not found...");
+			}
+
+		} catch (SQLException e) {
+			System.out.println(e);
+		} finally {
+			closeConnection();
+		}
 	}
-	
+
 	public void showAllEmployeeData() {
 
-	    String query = "select * from employee";
-	    try {
-	        openConnection();
-	        statement = connection.createStatement();
-	        resultSet = statement.executeQuery(query);
+		String query = "select * from employee";
+		try {
+			openConnection();
+			if (connection == null) {
+				System.out.println("Unable to perform database operation.");
+				return;
+			}
+			statement = connection.createStatement();
+			resultSet = statement.executeQuery(query);
 
-	        while (resultSet.next()) {
+			while (resultSet.next()) {
 
-	            System.out.println("----------------------------");
-	            System.out.println("Name: " + resultSet.getString(1));
-	            System.out.println("Age: " + resultSet.getInt(2));
-	            System.out.println("Gender: " + resultSet.getString(3));
-	            System.out.println("Employee ID: " + resultSet.getInt(4));
-	            System.out.println("Designation: " + resultSet.getString(5));
-	            System.out.println("Salary: " + resultSet.getDouble(6));
-	            System.out.println("Experience: " + resultSet.getInt(7));
-	            System.out.println("Company Name: " + resultSet.getString(8));
-	            System.out.println("----------------------------");
-	        }
+				System.out.println("----------------------------");
+				System.out.println("Name: " + resultSet.getString(1));
+				System.out.println("Age: " + resultSet.getInt(2));
+				System.out.println("Gender: " + resultSet.getString(3));
+				System.out.println("Employee ID: " + resultSet.getInt(4));
+				System.out.println("Designation: " + resultSet.getString(5));
+				System.out.println("Salary: " + resultSet.getDouble(6));
+				System.out.println("Experience: " + resultSet.getInt(7));
+				System.out.println("Company Name: " + resultSet.getString(8));
+				System.out.println("----------------------------");
+			}
 
-	    } catch (SQLException e) {
-	        System.out.println(e);
-	    } finally {
-	        closeConnection();
-	    }
+		} catch (SQLException e) {
+			System.out.println(e);
+		} finally {
+			closeConnection();
+		}
 	}
 
 }
